@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenSend Demo Wallet</title>
+  <style>
+    :root{
+      --bg:#0a0a0a;
+      --panel:#121212;
+      --panel-2:#171717;
+      --line:#262626;
+      --text:#fafafa;
+      --muted:#a1a1aa;
+      --green:#34d399;
+      --green-2:#a3e635;
+      --red:#fb7185;
+      --shadow: 0 20px 50px rgba(0,0,0,.35);
+      --radius:28px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#161616 0%,#090909 55%,#050505 100%);color:var(--text)}
+    body.light{
+      --bg:#f4f4f5;
+      --panel:#ffffff;
+      --panel-2:#fafafa;
+      --line:#e4e4e7;
+      --text:#18181b;
+      --muted:#71717a;
+      --shadow: 0 18px 40px rgba(0,0,0,.08);
+      background:linear-gradient(180deg,#f8fafc 0%,#f4f4f5 100%);
+    }
+    .wrap{max-width:1380px;margin:0 auto;padding:28px}
+    .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;min-height:100vh}
+    .card{background:rgba(18,18,18,.78);backdrop-filter: blur(18px);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    body.light .card{background:rgba(255,255,255,.92)}
+    .pad{padding:22px}
+    .brand{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .brand-left{display:flex;gap:14px;align-items:center}
+    .iconbox{width:48px;height:48px;border-radius:18px;display:grid;place-items:center;background:rgba(52,211,153,.14);color:var(--green);font-size:22px}
+    .title{font-size:1.2rem;font-weight:700}
+    .sub{color:var(--muted);font-size:.92rem;margin-top:4px}
+    .badge{border:1px solid var(--line);background:var(--panel-2);padding:8px 12px;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.03em}
+    .hero{
+      margin-top:18px;
+      padding:20px;
+      border-radius:28px;
+      color:#08120c;
+      background:linear-gradient(135deg,var(--green) 0%, var(--green-2) 100%);
+    }
+    .hero .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.22em;opacity:.72;text-transform:uppercase}
+    .hero .balance{font-size:2.2rem;font-weight:800;margin-top:12px;letter-spacing:-.03em}
+    .hero .hint{font-size:.95rem;opacity:.78;margin-top:8px}
+    .section-title{font-size:1rem;font-weight:700;margin:0 0 16px}
+    .stack{display:grid;gap:14px}
+    label{display:grid;gap:8px;font-size:.9rem;color:var(--text)}
+    input,select,button{
+      font:inherit;
+    }
+    input,select{
+      width:100%;padding:13px 14px;border-radius:18px;border:1px solid var(--line);
+      background:var(--panel-2);color:var(--text);outline:none;
+    }
+    input:focus,select:focus{border-color:rgba(52,211,153,.6);box-shadow:0 0 0 4px rgba(52,211,153,.09)}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{
+      border:none;padding:13px 16px;border-radius:18px;cursor:pointer;
+      background:linear-gradient(135deg,var(--green) 0%, var(--green-2) 100%);
+      color:#09110d;font-weight:800;box-shadow:0 10px 26px rgba(52,211,153,.18)
+    }
+    .btn.secondary{
+      background:var(--panel-2);color:var(--text);border:1px solid var(--line);box-shadow:none
+    }
+    .btn.ghost{
+      background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none
+    }
+    .tiny{font-size:.8rem;color:var(--muted);line-height:1.45}
+    .topgrid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+    .profile{display:flex;justify-content:space-between;gap:18px;align-items:center}
+    .profile-left{display:flex;gap:14px;align-items:center}
+    .avatar{
+      width:58px;height:58px;border-radius:20px;display:grid;place-items:center;
+      background:rgba(52,211,153,.14);color:var(--green);font-weight:800
+    }
+    .name{font-size:1.8rem;font-weight:800;letter-spacing:-.03em}
+    .handle{color:var(--muted);margin-top:4px}
+    .bigbalance{font-size:2.7rem;font-weight:800;letter-spacing:-.04em;margin-top:10px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap}
+    .summary-box{padding:16px;border-radius:22px;background:var(--panel-2);border:1px solid var(--line)}
+    .summary-k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.2em}
+    .summary-v{font-size:1.8rem;font-weight:800;margin-top:8px}
+    .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    .search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel-2);padding:12px 14px;border-radius:18px;min-width:280px}
+    .search input{border:none;background:transparent;padding:0}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;font-weight:700}
+    .tab.active{background:linear-gradient(135deg,var(--green) 0%, var(--green-2) 100%);color:#08120c;border-color:transparent}
+    .tx-list{display:grid;gap:12px;margin-top:16px;max-height:560px;overflow:auto;padding-right:4px}
+    .tx{
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+      border:1px solid var(--line);background:rgba(0,0,0,.14);padding:15px;border-radius:24px
+    }
+    body.light .tx{background:#fafafa}
+    .tx-left{display:flex;align-items:center;gap:14px;min-width:0}
+    .tx-icon{
+      width:50px;height:50px;border-radius:18px;display:grid;place-items:center;font-size:20px;font-weight:900
+    }
+    .in .tx-icon{background:rgba(52,211,153,.14);color:var(--green)}
+    .out .tx-icon{background:rgba(251,113,133,.14);color:var(--red)}
+    .tx-main{min-width:0}
+    .tx-name{font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .pill{font-size:.72rem;padding:6px 10px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
+    .tx-meta{color:var(--muted);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tx-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .amt{font-size:1.08rem;font-weight:900}
+    .amt.in{color:var(--green)}
+    .amt.out{color:var(--red)}
+    .mini{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer}
+    .footer-note{
+      margin-top:18px;padding:15px 18px;border-radius:22px;border:1px dashed var(--line);
+      background:rgba(255,255,255,.02);color:var(--muted);font-size:.92rem
+    }
+    .hr{height:1px;background:var(--line);margin:18px 0}
+    .hide-mobile{display:block}
+    @media (max-width: 1080px){
+      .grid{grid-template-columns:1fr}
+      .topgrid{grid-template-columns:1fr}
+    }
+    @media (max-width: 720px){
+      .wrap{padding:16px}
+      .split{grid-template-columns:1fr}
+      .toolbar{align-items:stretch}
+      .search{min-width:unset}
+      .profile{flex-direction:column;align-items:flex-start}
+      .tx{flex-direction:column;align-items:flex-start}
+      .tx-right{width:100%;justify-content:space-between}
+      .name{font-size:1.45rem}
+      .bigbalance{font-size:2.1rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="grid">
+      <aside class="stack">
+        <section class="card pad">
+          <div class="brand">
+            <div class="brand-left">
+              <div class="iconbox">$</div>
+              <div>
+                <div class="title">GreenSend</div>
+                <div class="sub">Fictional demo wallet</div>
+              </div>
+            </div>
+            <div class="badge">PARODY / DEMO</div>
+          </div>
+
+          <div class="hero">
+            <div class="eyebrow">Editable balance</div>
+            <div class="balance" id="heroBalance">$4,825.42</div>
+            <div class="hint">Local-only mockup for parody, design, or harmless demo screenshots.</div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="stack">
+            <label>
+              Profile name
+              <input id="ownerName" value="Jordan Blake" />
+            </label>
+            <label>
+              Handle
+              <input id="handle" value="$jordy" />
+            </label>
+            <label>
+              Balance
+              <input id="balanceInput" type="number" step="0.01" value="4825.42" />
+            </label>
+            <div class="split">
+              <button class="btn secondary" id="themeBtn">Toggle theme</button>
+              <button class="btn ghost" id="resetBtn">Reset demo</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card pad">
+          <h3 class="section-title">Add fake activity</h3>
+          <div class="stack">
+            <label>
+              Person name
+              <input id="draftPerson" placeholder="Jada M." />
+            </label>
+            <label>
+              Handle
+              <input id="draftTag" placeholder="$jada" />
+            </label>
+            <div class="split">
+              <label>
+                Amount
+                <input id="draftAmount" type="number" step="0.01" placeholder="240.00" />
+              </label>
+              <label>
+                Type
+                <select id="draftType">
+                  <option value="in">Incoming</option>
+                  <option value="out">Outgoing</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Note
+              <input id="draftNote" placeholder="studio split" />
+            </label>
+            <button class="btn" id="addBtn">Add transaction</button>
+            <div class="tiny">
+              This site is intentionally fictional and not affiliated with any real payment service.
+              It stores demo data only in your browser.
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="stack">
+        <section class="topgrid">
+          <div class="card pad">
+            <div class="profile">
+              <div class="profile-left">
+                <div class="avatar" id="avatar">JB</div>
+                <div>
+                  <div class="name" id="profileName">Jordan Blake</div>
+                  <div class="handle" id="profileHandle">$jordy</div>
+                </div>
+              </div>
+              <div class="badge">Demo profile</div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="profile">
+              <div>
+                <div class="sub">Available balance</div>
+                <div class="bigbalance" id="mainBalance">$4,825.42</div>
+              </div>
+              <div class="actions">
+                <button class="btn">Send</button>
+                <button class="btn secondary">Request</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card pad">
+            <div class="sub">Summary</div>
+            <div class="stack" style="margin-top:16px">
+              <div class="summary-box">
+                <div class="summary-k">Money in</div>
+                <div class="summary-v" id="sumIn">$1,890.00</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-k">Money out</div>
+                <div class="summary-v" id="sumOut">$114.00</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card pad">
+          <div class="toolbar">
+            <div>
+              <div class="title">Recent activity</div>
+              <div class="sub">Filter, search, and remove rows for clean demo screenshots.</div>
+            </div>
+            <div class="toolbar">
+              <div class="search">
+                <span>⌕</span>
+                <input id="searchInput" placeholder="Search activity" />
+              </div>
+              <div class="tabs">
+                <button class="tab active" data-tab="all">All</button>
+                <button class="tab" data-tab="in">In</button>
+                <button class="tab" data-tab="out">Out</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tx-list" id="txList"></div>
+
+          <div class="footer-note">
+            This mockup is clearly fictional. Use it only for parody, design practice, or harmless demo content.
+            It does not connect to any real financial account or platform.
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const initialState = {
+      theme: "dark",
+      ownerName: "Jordan Blake",
+      handle: "$jordy",
+      balance: 4825.42,
+      transactions: [
+        { id: 1, person: "Jada M.", tag: "$jada", amount: 240, type: "in", note: "studio split", time: "2 min ago" },
+        { id: 2, person: "Cam R.", tag: "$cam", amount: 38, type: "out", note: "food run", time: "18 min ago" },
+        { id: 3, person: "Niko B.", tag: "$niko", amount: 1200, type: "in", note: "invoice", time: "1 hr ago" },
+        { id: 4, person: "Mia T.", tag: "$miat", amount: 76, type: "out", note: "ride", time: "3 hrs ago" },
+        { id: 5, person: "Ari K.", tag: "$arik", amount: 450, type: "in", note: "design deposit", time: "yesterday" }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(initialState));
+    let activeTab = "all";
+
+    const $ = (id) => document.getElementById(id);
+
+    function initials(name){
+      return name.split(" ").filter(Boolean).slice(0,2).map(v => v[0].toUpperCase()).join("") || "GW";
+    }
+
+    function money(v){
+      const n = Number(v || 0);
+      const sign = n < 0 ? "-" : "";
+      return sign + "$" + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    function applyTheme(){
+      document.body.classList.toggle("light", state.theme === "light");
+    }
+
+    function renderHeader(){
+      $("profileName").textContent = state.ownerName;
+      $("profileHandle").textContent = state.handle;
+      $("heroBalance").textContent = money(state.balance);
+      $("mainBalance").textContent = money(state.balance);
+      $("avatar").textContent = initials(state.ownerName);
+      $("ownerName").value = state.ownerName;
+      $("handle").value = state.handle;
+      $("balanceInput").value = state.balance;
+    }
+
+    function renderSummary(){
+      const sumIn = state.transactions.filter(t => t.type === "in").reduce((a,b)=>a+b.amount,0);
+      const sumOut = state.transactions.filter(t => t.type === "out").reduce((a,b)=>a+b.amount,0);
+      $("sumIn").textContent = money(sumIn);
+      $("sumOut").textContent = money(sumOut);
+    }
+
+    function matches(t, query){
+      if(!query) return true;
+      const q = query.toLowerCase();
+      return [t.person, t.tag, t.note, t.time].join(" ").toLowerCase().includes(q);
+    }
+
+    function renderTransactions(){
+      const query = $("searchInput").value.trim();
+      const list = $("txList");
+      list.innerHTML = "";
+
+      state.transactions
+        .filter(t => activeTab === "all" ? true : t.type === activeTab)
+        .filter(t => matches(t, query))
+        .forEach(t => {
+          const row = document.createElement("div");
+          row.className = "tx " + t.type;
+          row.innerHTML = `
+            <div class="tx-left">
+              <div class="tx-icon">${t.type === "in" ? "↓" : "↑"}</div>
+              <div class="tx-main">
+                <div class="tx-name">
+                  <span>${escapeHtml(t.person)}</span>
+                  <span class="pill">${escapeHtml(t.tag)}</span>
+                </div>
+                <div class="tx-meta">${escapeHtml(t.note)} • ${escapeHtml(t.time)}</div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="amt ${t.type}">${t.type === "in" ? "+" : "-"}${money(t.amount).replace("-", "")}</div>
+              <button class="mini" data-delete="${t.id}">Delete</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+      list.querySelectorAll("[data-delete]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-delete"));
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          renderSummary();
+          renderTransactions();
+        });
+      });
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#39;");
+    }
+
+    function reset(){
+      state = JSON.parse(JSON.stringify(initialState));
+      activeTab = "all";
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelector('.tab[data-tab="all"]').classList.add("active");
+      $("searchInput").value = "";
+      $("draftPerson").value = "";
+      $("draftTag").value = "";
+      $("draftAmount").value = "";
+      $("draftType").value = "in";
+      $("draftNote").value = "";
+      applyTheme();
+      renderHeader();
+      renderSummary();
+      renderTransactions();
+    }
+
+    $("ownerName").addEventListener("input", e => {
+      state.ownerName = e.target.value;
+      renderHeader();
+    });
+
+    $("handle").addEventListener("input", e => {
+      state.handle = e.target.value;
+      renderHeader();
+    });
+
+    $("balanceInput").addEventListener("input", e => {
+      state.balance = Number(e.target.value || 0);
+      renderHeader();
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+    });
+
+    $("resetBtn").addEventListener("click", reset);
+
+    $("addBtn").addEventListener("click", () => {
+      const person = $("draftPerson").value.trim();
+      const tagRaw = $("draftTag").value.trim();
+      const amount = Number($("draftAmount").value);
+      const type = $("draftType").value;
+      const note = $("draftNote").value.trim();
+
+      if(!person || !tagRaw || Number.isNaN(amount)) return;
+
+      state.transactions.unshift({
+        id: Date.now(),
+        person,
+        tag: tagRaw.startsWith("$") ? tagRaw : "$" + tagRaw,
+        amount: Math.abs(amount),
+        type,
+        note: note || (type === "in" ? "payment" : "sent"),
+        time: "just now"
+      });
+
+      $("draftPerson").value = "";
+      $("draftTag").value = "";
+      $("draftAmount").value = "";
+      $("draftType").value = "in";
+      $("draftNote").value = "";
+      renderSummary();
+      renderTransactions();
+    });
+
+    $("searchInput").addEventListener("input", renderTransactions);
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeTab = tab.getAttribute("data-tab");
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderTransactions();
+      });
+    });
+
+    applyTheme();
+    renderHeader();
+    renderSummary();
+    renderTransactions();
+  </script>
+</body>
+</html>
